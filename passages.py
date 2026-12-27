@@ -164,7 +164,18 @@ def _sheet(content):
 def _table(q, s, w, v):
     head, cols, rows = table_parts(s.content)
     small = len(rows) <= 4 and len(s.content) < 900
-    got = list(range(len(rows))) if small else _pick_rows(q, s, rows, w)[0]
+    recent_lts = re.search(r"\b(?:newest|latest|most recent)\b", q.text, re.I) and re.search(r"\bLTS\b", q.text, re.I)
+    if recent_lts:
+        dated = []
+        for i, row in enumerate(rows):
+            if not re.search(r"\bLTS\b", row, re.I):
+                continue
+            years = [int(y) for y in re.findall(r"\b(?:19|20)\d{2}\b", row)]
+            if years and years[0] <= 2026:
+                dated.append((years[0], i))
+        got = [i for _, i in sorted(dated)[-2:]] if len(dated) >= 2 else []
+    else:
+        got = list(range(len(rows))) if small else _pick_rows(q, s, rows, w)[0]
     if not got:
         return
     tot = sum(w.get(t, 1) for t in q.terms) or 1
@@ -184,6 +195,10 @@ def _table(q, s, w, v):
     name = tokens(re.sub(r" \((?:rows|part) .*\)$", "", s.title).split(" > ")[-1].split(": ")[0])
     if len(name) >= 2 and f" {' '.join(name)} " in seq and not set(name) <= q.dull:
         v += 0.12                                       # the table under the very heading asked for
+    asked = set(q.terms) - {"year", "years", "date", "dates", "fiscal", "financial", "boeing", "10k"}
+    if asked:
+        best_row = max((len(asked & set(tokens(rows[i]))) / len(asked) for i in got), default=0)
+        v += 0.35 * best_row                             # prefer the table containing the exact named line item
     if _BALANCE.search(q.text):
         if _sheet(s.content):
             v += 0.8                                    # the statement itself, not a note about one line of it
