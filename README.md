@@ -56,3 +56,4 @@ when it addresses an agent directly.
 The fixture suite covers the contract, malformed requests, prompt-injection text, login
 walls, stale pages, sparse tables, role-aware ranking, account cookie scope, provider
 failure, cache behavior, and response-size limits. The current local result is **51/51**.
+# Search Retrieval Engine
