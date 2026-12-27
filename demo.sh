@@ -4,7 +4,13 @@
 #   bash demo.sh --step   wait for Enter between scenes (for recording)
 #   bash demo.sh 3        only the scene for blocker 3
 cd "$(dirname "$0")" || exit 1
-python3 tests/demo.py "$@" || exit $?
+PYTHON_BIN="${PYTHON_BIN:-}"
+if [[ -z "$PYTHON_BIN" && -x .venv/Scripts/python.exe ]]; then
+  PYTHON_BIN=".venv/Scripts/python.exe"
+fi
+PYTHON_BIN="${PYTHON_BIN:-python3}"
+export PYTHONIOENCODING="${PYTHONIOENCODING:-utf-8}"
+"$PYTHON_BIN" tests/demo.py "$@" || exit $?
 case " $* " in *[0-9]*) exit 0 ;; esac          # the closing lines belong to the full demo only
 cat <<'END'
 Recorded results, 26 December 2026 (not measured by this demo)
